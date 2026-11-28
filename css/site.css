@@ -597,3 +597,7 @@ a{color:inherit;text-decoration:none}
   .slide{transition:none}.cell img,.plate img,.slide img{transition:none!important}
   .rail nav{transition:none}
 }
+
+/* Line breaks typed in the local admin show as typed: Enter = new line,
+   an empty line = a space between paragraphs. */
+[data-i18n],[data-k],.sv-item p,#d_lede,#cat_desc,#ev_p,#md_p,#rs_p,#rt_p,#prd_p{white-space:pre-line}
