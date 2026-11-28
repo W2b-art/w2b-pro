@@ -253,6 +253,12 @@ function card(gallery, im) {
   body.appendChild(fname);
   const alt = document.createElement('div'); alt.className = 'alt' + (im.alt ? '' : ' empty'); alt.textContent = im.alt || 'no caption';
   body.appendChild(alt);
+  const usedOn = im.usedOn || [];
+  if (usedOn.length) {
+    const used = document.createElement('div'); used.className = 'used-on'; used.textContent = 'Also used on: ' + usedOn.join(', ');
+    used.style = 'font-size:11px;color:#f0cf8a;margin:2px 0 6px;';
+    body.appendChild(used);
+  }
   const actions = document.createElement('div'); actions.className = 'actions';
   const editBtn = document.createElement('button'); editBtn.type = 'button'; editBtn.className = 'ghost'; editBtn.textContent = 'Edit caption';
   editBtn.onclick = () => openTextFieldModal({
@@ -273,7 +279,10 @@ function card(gallery, im) {
   actions.appendChild(moveBtn);
   const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'ghost danger'; delBtn.textContent = 'Delete';
   delBtn.onclick = () => {
-    if (!confirm('Remove this photo from ' + gallery.id + '? The files move to images/_archive/' + gallery.id + '/, nothing is erased.')) return;
+    const warning = usedOn.length
+      ? 'WARNING: this photo is also used on:\n  - ' + usedOn.join('\n  - ') + '\n\nIf you delete it, those places will show a missing image once you publish. Replace it there first.\n\n'
+      : '';
+    if (!confirm(warning + 'Remove this photo from ' + gallery.id + '? The files move to images/_archive/' + gallery.id + '/, nothing is erased.')) return;
     doAction({ type: 'delete-photo', category: gallery.id, idx: im.idx }, 'moved to archive');
   };
   actions.appendChild(delBtn);
@@ -296,6 +305,10 @@ function renderGalleries() {
     const liveBadge = g.live ? ' <span style="color:#6c8;font-size:10px;letter-spacing:.06em;">LIVE</span>' : ' <span style="color:#998;font-size:10px;letter-spacing:.06em;" title="No page currently shows this category">not shown on site</span>';
     head.innerHTML = '<b>' + g.id + '</b>' + liveBadge + '<span class="count">' + g.images.length + ' photo(s)</span>';
     head.onclick = () => { section.classList.toggle('collapsed'); if (section.classList.contains('collapsed')) OPEN_SECTIONS.delete(sectionId); else OPEN_SECTIONS.add(sectionId); };
+    const addBtn = document.createElement('button'); addBtn.type = 'button'; addBtn.className = 'ghost'; addBtn.style.marginLeft = 'auto'; addBtn.textContent = '+ Add photos';
+    addBtn.onclick = (ev) => { ev.stopPropagation(); goToUpload(g.id); };
+    head.appendChild(addBtn);
+    dropTarget(section, (files) => { goToUpload(g.id); queueFiles(files); });
     section.appendChild(head);
     const body = document.createElement('div'); body.className = 'section-body';
     const grid = document.createElement('div'); grid.className = 'grid';
@@ -309,33 +322,108 @@ function renderGalleries() {
 // ---------------------------------------------------------------------
 // Upload tab
 // ---------------------------------------------------------------------
+// Picked-but-not-yet-uploaded photos live here, so a re-render never drops them.
+let UPLOAD_QUEUE = [];   // [{ file, alt, url }]
+let UPLOAD_CAT = null;
+let UPLOADING = false;
+
+function queueFiles(fileList) {
+  if (UPLOADING) { toast('wait for the current upload to finish', true); return; }
+  const files = Array.from(fileList || []);
+  const ok = files.filter((f) => /^image\/(jpeg|png|webp|tiff)$/.test(f.type));
+  ok.forEach((f) => UPLOAD_QUEUE.push({ file: f, alt: '', url: URL.createObjectURL(f) }));
+  renderUpload();
+  if (ok.length < files.length) toast((files.length - ok.length) + ' file(s) skipped: JPG, PNG, WebP or TIFF only', true);
+}
+
+function goToUpload(category) {
+  if (!UPLOADING) { UPLOAD_CAT = category; renderUpload(); }
+  document.querySelector('nav.tabs button[data-tab="upload"]').click();
+}
+
+function dropTarget(el, onFiles) {
+  el.addEventListener('dragover', (ev) => {
+    if (!Array.from(ev.dataTransfer.types).includes('Files')) return;
+    ev.preventDefault(); el.style.outline = '2px dashed var(--accent)';
+  });
+  el.addEventListener('dragleave', () => { el.style.outline = ''; });
+  el.addEventListener('drop', (ev) => { ev.preventDefault(); el.style.outline = ''; onFiles(ev.dataTransfer.files); });
+}
+// A photo dropped beside a target must not make the browser open it and leave the admin.
+['dragover', 'drop'].forEach((t) => window.addEventListener(t, (ev) => ev.preventDefault()));
+
+function readBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(new Error('could not read the file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function runUpload(btn) {
+  if (UPLOADING) return;
+  if (!UPLOAD_QUEUE.length) { toast('pick a photo first', true); return; }
+  UPLOADING = true; btn.disabled = true;
+  const category = UPLOAD_CAT;
+  const queue = UPLOAD_QUEUE.slice();
+  const failed = [];
+  let done = 0, lastState = null;
+  // One at a time: each upload rewrites gallery-data.js and picks the next free number.
+  for (let i = 0; i < queue.length; i++) {
+    const item = queue[i];
+    btn.textContent = 'Uploading ' + (i + 1) + '/' + queue.length + ' …';
+    try {
+      const r = await api('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'upload', category, dataBase64: await readBase64(item.file), alt: item.alt.trim() }) });
+      lastState = r.state; done++;
+      URL.revokeObjectURL(item.url);
+      UPLOAD_QUEUE.splice(UPLOAD_QUEUE.indexOf(item), 1);
+    } catch (e) { failed.push(item.file.name + ': ' + e.message); }
+  }
+  UPLOADING = false;
+  if (lastState) STATE = lastState;
+  renderAll();
+  refreshPublishStatus();
+  if (failed.length) toast(failed.length + ' failed (still in the list): ' + failed.join(' · '), true);
+  else toast('Uploaded ' + done + ' photo(s) into ' + category);
+}
+
 function renderUpload() {
   const main = document.getElementById('panel-upload');
   main.innerHTML = '';
+  if (!UPLOAD_CAT) UPLOAD_CAT = STATE.galleries[0].id;
   const form = document.createElement('form'); form.className = 'panel';
-  form.innerHTML = '<h3>Upload a new photo</h3>' +
-    '<div class="hint">Resizes to the site’s own two sizes (full ≤ 2000px, -m thumbnail 1100px wide) via the same sharp pipeline the art site uses, and appends it to the end of the chosen category.</div>' +
-    '<label>Category</label><select id="up-cat">' + STATE.galleries.map((g) => '<option value="' + g.id + '">' + g.id + '</option>').join('') + '</select>' +
-    '<label>File</label><input type="file" id="up-file" accept="image/jpeg">' +
-    '<label>Caption</label><textarea id="up-alt" rows="2" placeholder="single language, as this site stores it"></textarea>' +
-    '<button type="button" class="submit" id="up-submit">Upload</button>';
+  form.onsubmit = (ev) => ev.preventDefault();
+  form.innerHTML = '<h3>Upload photos</h3>' +
+    '<div class="hint">Pick or drop one or several photos (JPG, PNG, WebP or TIFF, 40 MB max each). Each one is saved as a JPG in the site’s two sizes (full ≤ 2000px, -m 1100px wide) and added at the end of the category, in the order listed. Nothing goes online until you press Publish.</div>' +
+    '<label>Category</label><select id="up-cat">' + STATE.galleries.map((g) => '<option value="' + g.id + '">' + g.id + (g.live ? '' : ' (not shown on site)') + '</option>').join('') + '</select>' +
+    '<div id="up-drop" style="margin-top:12px;padding:22px;border:1px dashed var(--line2);border-radius:8px;text-align:center;color:var(--dim);">Drop photos here, or choose them below' +
+    '<input type="file" id="up-file" accept="image/jpeg,image/png,image/webp,image/tiff" multiple style="margin-top:10px;"></div>' +
+    '<div id="up-rows"></div>' +
+    '<button type="button" class="submit" id="up-submit"></button>';
   main.appendChild(form);
-  document.getElementById('up-submit').onclick = async () => {
-    const fileInput = document.getElementById('up-file');
-    const file = fileInput.files[0];
-    if (!file) { toast('pick a file first', true); return; }
-    const category = document.getElementById('up-cat').value;
-    const alt = document.getElementById('up-alt').value.trim();
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const b64 = reader.result.split(',')[1];
-      try {
-        await doAction({ type: 'upload', category, dataBase64: b64, alt }, 'uploaded');
-        fileInput.value = ''; document.getElementById('up-alt').value = '';
-      } catch (e) { /* toasted already */ }
-    };
-    reader.readAsDataURL(file);
-  };
+  const cat = form.querySelector('#up-cat'); cat.value = UPLOAD_CAT;
+  cat.onchange = () => { UPLOAD_CAT = cat.value; };
+  const input = form.querySelector('#up-file'); input.onchange = () => queueFiles(input.files);
+  dropTarget(form.querySelector('#up-drop'), queueFiles);
+  const rows = form.querySelector('#up-rows');
+  UPLOAD_QUEUE.forEach((item) => {
+    const row = document.createElement('div'); row.style = 'display:flex;gap:10px;margin-top:10px;align-items:flex-start;';
+    const img = document.createElement('img'); img.src = item.url; img.alt = ''; img.style = 'width:72px;height:72px;object-fit:cover;border-radius:5px;flex:none;';
+    const mid = document.createElement('div'); mid.style = 'flex:1;min-width:0;';
+    const name = document.createElement('div'); name.textContent = item.file.name; name.style = 'font-size:11px;color:var(--dim);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    const alt = document.createElement('textarea'); alt.rows = 2; alt.placeholder = 'caption (single language, as this site stores it)'; alt.value = item.alt;
+    alt.oninput = () => { item.alt = alt.value; };
+    mid.appendChild(name); mid.appendChild(alt);
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'ghost'; rm.textContent = 'Remove';
+    rm.onclick = () => { if (UPLOADING) return; URL.revokeObjectURL(item.url); UPLOAD_QUEUE.splice(UPLOAD_QUEUE.indexOf(item), 1); renderUpload(); };
+    row.appendChild(img); row.appendChild(mid); row.appendChild(rm);
+    rows.appendChild(row);
+  });
+  const btn = form.querySelector('#up-submit');
+  btn.textContent = UPLOAD_QUEUE.length > 1 ? 'Upload ' + UPLOAD_QUEUE.length + ' photos' : 'Upload';
+  btn.onclick = () => runUpload(btn);
 }
 
 // ---------------------------------------------------------------------

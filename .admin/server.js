@@ -144,13 +144,42 @@ function liveCategoryIds() {
   return ids;
 }
 
+// Places that show a photo outside its own gallery list (homepage slideshows,
+// section images, covers). Deleting such a photo leaves a hole there.
+// Scanned fresh from the files, so it follows later edits.
+const USAGE_LABELS = { HERO_NIGHT: 'homepage slideshow (night)', HERO_DAY: 'homepage slideshow (day)', WORKCOV: 'category covers (WORKCOV)' };
+function usageSources() {
+  const noComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const { prefix, suffix } = parseGalleryFile(fs.readFileSync(GALLERY_DATA_PATH, 'utf8'));
+  const sources = [];
+  // everything in gallery-data.js except window.GALLERY itself, split per window.NAME
+  const rest = noComments(prefix + '\n' + suffix);
+  for (const chunk of rest.split(/(?=window\.[A-Z_]+\s*=)/)) {
+    const m = /^window\.([A-Z_]+)\s*=/.exec(chunk);
+    if (m && m[1] !== 'GALLERY') sources.push({ label: USAGE_LABELS[m[1]] || 'gallery-data.js (' + m[1] + ')', text: chunk });
+  }
+  const files = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))
+    .concat(['js/site.js', 'css/site.css']);
+  for (const f of files) {
+    const abs = path.join(ROOT, f);
+    if (!fs.existsSync(abs)) continue;
+    sources.push({ label: f === 'index.html' ? 'homepage (index.html)' : f, text: noComments(fs.readFileSync(abs, 'utf8')) });
+  }
+  return sources;
+}
+function usedElsewhere(item, sources) {
+  const paths = [item.full, item.src].filter(Boolean);
+  return sources.filter((s) => paths.some((p) => s.text.includes(p))).map((s) => s.label);
+}
+
 function buildState() {
   const { data } = parseGalleryFile(fs.readFileSync(GALLERY_DATA_PATH, 'utf8'));
   const live = liveCategoryIds();
+  const sources = usageSources();
   const galleries = Object.keys(data).map((cat) => ({
     id: cat,
     live: live.has(cat),
-    images: data[cat].map((im, idx) => ({ idx, src: im.src, full: im.full, alt: im.alt || '', ar: im.ar || null }))
+    images: data[cat].map((im, idx) => ({ idx, src: im.src, full: im.full, alt: im.alt || '', ar: im.ar || null, usedOn: usedElsewhere(im, sources) }))
   }));
 
   const pages = PAGE_TEXT_FILES.map((p) => {
