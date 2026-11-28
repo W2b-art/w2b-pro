@@ -5,13 +5,13 @@ window.GALLERY={"fashion":[{"src":"images/fashion/18-m.jpg","full":"images/fashi
    all 4 live categories (gastronomía, eventos, moda, retrato) show. */
 /* fashion/01 (cigarette in frame) retired from the gallery feature for
    brand-safety reasons - pulled from the hero too, for the same reason. */
-window.HERO_NIGHT=["images/hospitality/01.jpg","images/events/04.jpg","images/portraits/39.jpg","images/fashion/14.jpg"];
-window.HCAP_NIGHT=["A Stretta","Hora dorada","Retrato nocturno","Editorial"];
+window.HERO_NIGHT=["images/hospitality/01.jpg","images/events/14.jpg","images/portraits/39.jpg","images/fashion/14.jpg"];
+window.HCAP_NIGHT=["A Stretta","Gala","Retrato nocturno","Editorial"];
 /* hospitality dropped from the day rotation: 11 (the only bright/daylight
    hospitality shot) is now inside restaurants.html's own curated grid, and
    every other hospitality photo is a dim interior/kitchen shot that doesn't
    fit the day palette. Two slides over three is fine here. */
-window.HERO_DAY=["images/fashion/08.jpg","images/portraits/24.jpg"];
-window.HCAP_DAY=["Editorial · costa","Retrato de jardín"];
+window.HERO_DAY=["images/fashion/08.jpg","images/fashion/13.jpg"];
+window.HCAP_DAY=["Editorial · costa","Luz de bosque"];
 window.WORKCOV=[{"cat":"fashion","cover":"images/work/fashion.jpg"},{"cat":"hospitality","cover":"images/work/hospitality.jpg"},{"cat":"events","cover":"images/work/events.jpg"},{"cat":"portraits","cover":"images/work/portraits.jpg"},{"cat":"products","cover":"images/work/products.jpg"}];
 window.PORTRAIT='images/ui/portrait.jpg';
