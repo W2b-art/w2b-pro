@@ -85,13 +85,13 @@ const T={
   book1:"Un projet ? Raconte-le-moi.",book_cta:"Envoyer un brief",book_book:"Réserver une séance",
   foot_art:"Portfolio d'auteur ↗",foot_terms:"Conditions",foot_privacy:"Confidentialité",draft:"Maquette",
   work_k:"Portfolio",work_h:"Travail sélectionné",work_p:"Mode, gastronomie, événements, portrait et produit — chaque série a sa propre page. Touchez une série pour la voir en entier.",
-  studio_k:"Photographe",studio_h1:"Je fais des images qui travaillent pour toi.",
+  studio_k:"Photographe",studio_h1:"Je fais des images qui travaillent pour vous.",
   studio_lp:"Je suis Guillaume Delye, photographe français basé à Medellín. Je fais des images qui gagnent leur place sur une carte ou un dossier de presse. Je travaille entre la Colombie, la France et la Méditerranée, et chaque séance est livrée prête à publier.",
   studio_lp2:"Du brief à la livraison, en général sous 10 à 14 jours. Éditorial, gastronomie, événements et portrait.",
   svc_k:"Services",svc_h:"Comment on travaille, et combien ça coûte.",
   svc_p:"Un processus clair, un prix ferme et une livraison prête à l'emploi. Sans surprise.",
-  con_k:"Contact",con_big1:"Parlons de",con_big2:"ton projet.",
-  con_email:"Email",con_ig:"Instagram",con_wa:"WhatsApp",con_art:"Photographie d'auteur",clients_label:"Ils me font confiance",con_note:"Basé à Medellín, Colombie. Écris-moi sur WhatsApp ou par email, je réponds sous 48 h."}
+  con_k:"Contact",con_big1:"Parlons de",con_big2:"votre projet.",
+  con_email:"Email",con_ig:"Instagram",con_wa:"WhatsApp",con_art:"Photographie d'auteur",clients_label:"Ils me font confiance",con_note:"Basé à Medellín, Colombie. Écrivez-moi sur WhatsApp ou par email, je réponds sous 48 h."}
 };
 /* rail link set — all four series now have their own dedicated page
    (gastronomía/eventos/moda/retrato), so all four are full-weight entries. */
@@ -382,7 +382,7 @@ const FAQ=[
   {label:{es:"¿Cómo es el proceso?",en:"How does the process work?",fr:"Comment se passe le processus ?"},
     text:{es:"Me escribes con tu idea, hablamos 20 minutos para alinear objetivos y entregables, te envío una propuesta con precio cerrado, y agendamos la sesión. Sin compromiso hasta que apruebes la propuesta.",
       en:"You reach out with your idea, we talk for 20 minutes to align on goals and deliverables, I send a fixed-price proposal, and we lock in the date. No commitment until you approve the proposal.",
-      fr:"Tu m'écris ton idée, on échange 20 minutes pour aligner objectifs et livrables, je t'envoie une proposition à prix ferme, et on fixe la date. Sans engagement jusqu'à validation de la proposition."}},
+      fr:"Vous m'écrivez votre idée, on échange 20 minutes pour aligner objectifs et livrables, je vous envoie une proposition à prix ferme, et on fixe la date. Sans engagement jusqu'à validation de la proposition."}},
   {label:{es:"¿Cuánto tiempo toma la entrega?",en:"How long does delivery take?",fr:"Combien de temps prend la livraison ?"},
     text:{es:"Del brief a la entrega, normalmente 10 a 14 días.",
       en:"Brief to delivery, usually 10 to 14 days.",
