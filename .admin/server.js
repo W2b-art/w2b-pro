@@ -37,6 +37,7 @@ const { readPageTextBlock, setPageTextField, deletePageTextKey } = te;
 const { parseGalleryFile, serializeGalleryFile } = require('./lib/gallery');
 const { processUpload } = require('./lib/resize');
 const { translateAll, CODES: TRANSLATE_LANGS } = require('./lib/translate');
+const { safeWrite } = require('./lib/safe-write');
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 4849;
 
@@ -228,7 +229,7 @@ async function applyAction(action) {
     const { data, prefix, suffix } = parseGalleryFile(raw);
     if (!data[category] || !data[category][idx]) throw new Error('set-photo-alt: no photo at ' + category + '[' + idx + ']');
     data[category][idx].alt = String(alt || '');
-    fs.writeFileSync(GALLERY_DATA_PATH, serializeGalleryFile(prefix, data, suffix));
+    safeWrite(GALLERY_DATA_PATH, serializeGalleryFile(prefix, data, suffix));
     return { ok: true };
   }
 
@@ -239,7 +240,7 @@ async function applyAction(action) {
     if (!arr || !arr[idx]) throw new Error('reorder-photo: no photo at ' + category + '[' + idx + ']');
     const [item] = arr.splice(idx, 1);
     arr.splice(Math.max(0, Math.min(newIdx, arr.length)), 0, item);
-    fs.writeFileSync(GALLERY_DATA_PATH, serializeGalleryFile(prefix, data, suffix));
+    safeWrite(GALLERY_DATA_PATH, serializeGalleryFile(prefix, data, suffix));
     return { ok: true };
   }
 
@@ -264,7 +265,7 @@ async function applyAction(action) {
       const from = path.join(srcDir, name);
       if (fs.existsSync(from)) fs.renameSync(from, path.join(archDir, name));
     }
-    fs.writeFileSync(GALLERY_DATA_PATH, serializeGalleryFile(prefix, data, suffix));
+    safeWrite(GALLERY_DATA_PATH, serializeGalleryFile(prefix, data, suffix));
     return { ok: true };
   }
 
@@ -284,7 +285,7 @@ async function applyAction(action) {
     const meta = await sharp(fullPath).metadata();
     const ar = Math.round((meta.width / meta.height) * 1000) / 1000;
     data[category].push({ src: 'images/' + category + '/' + base + '-m.jpg', full: 'images/' + category + '/' + base + '.jpg', alt: alt || '', ar });
-    fs.writeFileSync(GALLERY_DATA_PATH, serializeGalleryFile(prefix, data, suffix));
+    safeWrite(GALLERY_DATA_PATH, serializeGalleryFile(prefix, data, suffix));
     return { ok: true, message: 'Uploaded ' + base + '.jpg into ' + category };
   }
 
@@ -303,7 +304,7 @@ async function applyAction(action) {
       }
       for (const lang of page.langs) src = setPageTextField(src, page.varName, lang, key, value[lang]);
     }
-    fs.writeFileSync(page.file, src);
+    safeWrite(page.file, src);
     return { ok: true };
   }
 
