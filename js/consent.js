@@ -30,7 +30,7 @@
   if (get() === 'denied'){ return; }
 
   var T = {
-    es:{ msg:"Usamos una medición de audiencia respetuosa con la privacidad, solo con tu permiso.", ok:"Aceptar", no:"Rechazar" },
+    es:{ msg:"Usamos una medición de audiencia respetuosa con la privacidad, solo con su permiso.", ok:"Aceptar", no:"Rechazar" },
     en:{ msg:"We use privacy-friendly audience measurement, only with your permission.", ok:"Accept", no:"Decline" },
     fr:{ msg:"Nous utilisons une mesure d'audience respectueuse, uniquement avec votre accord.", ok:"Accepter", no:"Refuser" }
   };

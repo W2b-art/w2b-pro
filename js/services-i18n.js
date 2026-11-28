@@ -234,7 +234,7 @@
       srv_meta_currency_EUR: "Precios en EUR",
       srv_meta_currency_COP: "Precios en COP",
 
-      srv_intro:        "Fotografía editorial en cuatro áreas — editorial y moda, restaurantes y hostelería, eventos y reportaje, y retratos. Pensada para campaña, no para registro. Elige una categoría abajo para ver sus paquetes. Términos claros, entrega predecible y licencia amplia para tu uso.",
+      srv_intro:        "Fotografía editorial en cuatro áreas — editorial y moda, restaurantes y hostelería, eventos y reportaje, y retratos. Pensada para campaña, no para registro. Elija una categoría abajo para ver sus paquetes. Términos claros, entrega predecible y licencia amplia para su uso.",
       srv_quote:        "\"Calidad editorial. Tiempos firmes. Términos claros.\"",
 
       srv_s1_h:         "Los paquetes",
@@ -326,7 +326,7 @@
       srv_s7_li8:       "<strong>Pago final y factura</strong>",
 
       srv_s8_h:         "Para contratar",
-      srv_s8_p:         "Escribe describiendo el proyecto — fecha, lugar, alcance y objetivo del material. Respuesta dentro de 48 horas con paquete recomendado y siguientes pasos.",
+      srv_s8_p:         "Escriba describiendo el proyecto — fecha, lugar, alcance y objetivo del material. Respuesta dentro de 48 horas con paquete recomendado y siguientes pasos.",
       srv_contact_label:"Contacto",
 
       srv_footer_2:     "Tarifas vigentes desde mayo 2026. Sujetas a actualización con aviso previo."

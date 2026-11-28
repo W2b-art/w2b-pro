@@ -256,7 +256,7 @@ const TRANSLATIONS = {
 
     hero_eyebrow:   "Fotógrafo editorial &amp; comercial",
     hero_title_1:   "Una representación visual",
-    hero_title_2:   "de tus valores y tu proyecto.",
+    hero_title_2:   "de sus valores y su proyecto.",
     hero_tagline:   "Portadas de moda, campañas de hostelería, reportaje. Basado en Medellín, Francia, Mediterráneo y Latinoamérica.",
     hero_cta:       "Ver una selección",
     hero_cta2:      "Enviar un brief →",
@@ -275,7 +275,7 @@ const TRANSLATIONS = {
 
     restaurants_h: "Restaurantes y hospitalidad",
 
-    restaurants_p: "Gastronomía en Medellín y Córcega. Toca una imagen para verla en grande.",
+    restaurants_p: "Gastronomía en Medellín y Córcega. Toque una imagen para verla en grande.",
     gal_fashion_meta:       "Editorial · Lookbooks · Portadas",
     gal_restaurants_title:  "Restaurantes & Hostelería",
     gal_restaurants_meta:   "Ambientes · Emplatado · Editorial",
@@ -356,7 +356,7 @@ const TRANSLATIONS = {
     about_page_lead:   "Fotógrafo editorial &amp; comercial · Medellín.",
     about_page_p1:     "Soy Guillaume Delye, fotógrafo francés afincado en Medellín, Colombia. Trabajo en moda, hostelería y reportaje para clientes editoriales y de marca, en Europa y Latinoamérica.",
     about_page_p2:     "Reciente: trabajo por encargo para A Stretta y el festival Feniks, y reportaje del evento Blackout Colombia en Medellín, además de proyectos personales: la serie de hostelería La Gaffe en Córcega y conceptos editoriales. Selección cerrada en set, entrega final en 10–14 días, facturación EUR o USD.",
-    about_page_p3:     "En misión por Latinoamérica, Francia, el Mediterráneo, y a donde lleve el brief. Envía un brief y respondo en 48 horas.",
+    about_page_p3:     "En misión por Latinoamérica, Francia, el Mediterráneo, y a donde lleve el brief. Envíe un brief y respondo en 48 horas.",
     about_page_clients_label: "Clientes seleccionados",
     about_page_clients: "A Stretta · Feniks Festival · Blackout Colombia",
     about_page_selfdirected_label: "Trabajo personal",
