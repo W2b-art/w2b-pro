@@ -141,6 +141,8 @@ const CATS={entreprise:[["gastronomia",{es:"Gastronomía",en:"Food & drink",fr:"
   particular:[["retrato",{es:"Retrato",en:"Portrait",fr:"Portrait"}],["modelo",{es:"Portfolio de modelo",en:"Model portfolio",fr:"Portfolio de mannequin"}],["bailarines",{es:"Bailarines",en:"Dancers",fr:"Danseurs"}],["boda",{es:"Boda",en:"Wedding",fr:"Mariage",soon:true}]]};
 const SOON={es:"El portafolio de bodas está en preparación. Escríbame y hablamos de su día.",en:"The wedding portfolio is in the works — write to me and let's talk about your day.",fr:"Le portfolio mariage est en préparation — écrivez-moi et parlons de votre journée."};
 const AUDCOVER={entreprise:'gastronomia',particular:'retrato'};
+// a card photo of its own; without one, the card shows the category's first photo
+const AUDPHOTO={particular:'images/portraits/43-m.jpg'};
 const T={
  es:{nav_work:"Trabajo",nav_studio:"Fotógrafo",nav_services:"Servicios",nav_book:"Reservar",nav_contact:"Contacto",nav_art:"Portafolio de autor",
   b_k:"Reservar",b_h:"Reservar su sesión, paso a paso.",b_lede:"No necesita experiencia. Elija su tipo de sesión y le muestro cómo trabajamos juntos, de principio a fin.",
@@ -305,8 +307,8 @@ const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function firstPhoto(c){const a=window.BOOKING[c];return a&&a.length?a[0].s:''}
 function renderAud(){
   $('#aud').innerHTML=Object.entries(AUD).map(([k,v])=>`<button class="aud-card" data-aud="${k}" aria-pressed="${k===audience}">
-    <span class="bg" style="background-image:url('${firstPhoto(AUDCOVER[k])}')"></span>
-    <img class="bg-fg" src="${firstPhoto(AUDCOVER[k])}" alt="">
+    <span class="bg" style="background-image:url('${AUDPHOTO[k]||firstPhoto(AUDCOVER[k])}')"></span>
+    <img class="bg-fg" src="${AUDPHOTO[k]||firstPhoto(AUDCOVER[k])}" alt="">
     <span class="lab"><b>${v[lang][0]}</b><span>${v[lang][1]}</span></span></button>`).join('');
   $$('#aud .aud-card').forEach(b=>b.addEventListener('click',()=>{audience=b.dataset.aud;cat=CATS[audience][0][0];renderAll()}));
 }
