@@ -14,11 +14,17 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/site.css?v=9">
 <style>
-.b-lede{max-width:52ch;color:var(--bone-dim);margin-top:1.1rem}
-.gate-q{margin:clamp(2rem,5vw,3rem) 0 1rem}
+/* tighter rhythm than the other pages: the choices and the photos come first */
+.phead{padding:clamp(2rem,3.5vw,3rem) 0 0}
+@media(max-width:860px){.phead{padding-top:2rem}}
+.b-lede{max-width:70ch;color:var(--bone-dim);margin-top:.7rem}
+.phead .b-lede{max-width:70ch;margin-top:.7rem}
+.gate-q{margin:1.5rem 0 .75rem}
+.sc-sec{padding:1.75rem 0 .5rem}
+.sc-sec .series-head{margin:0 0 1.1rem}
 .aud{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.7rem,2vw,1.1rem)}
-@media(max-width:600px){.aud{grid-template-columns:1fr}}
-.aud-card{position:relative;overflow:hidden;border-radius:.9rem;border:1px solid var(--line);min-height:clamp(8rem,18vw,10rem);cursor:pointer;background:var(--ground-2);color:var(--bone);text-align:left;isolation:isolate;transition:transform .18s}
+@media(max-width:600px){.aud{grid-template-columns:1fr}.aud .aud-card{height:19rem}}
+.aud-card{position:relative;overflow:hidden;border-radius:.9rem;border:1px solid var(--line);height:clamp(18rem,calc(100vh - 25rem),32rem);cursor:pointer;background:var(--ground-2);color:var(--bone);text-align:left;isolation:isolate;transition:transform .18s}
 .aud-card:active{transform:scale(.985)}
 .aud-card .bg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:-3;opacity:.6;filter:blur(16px) brightness(.65) saturate(1.1);transform:scale(1.15);transition:opacity .4s,transform .6s cubic-bezier(.2,.7,.2,1)}
 .aud-card:hover .bg{opacity:.75;transform:scale(1.2)}
@@ -26,13 +32,13 @@
    never cropped) sits above it so a portrait photo still shows in full —
    same two-layer technique as the hero, see site.css .slide-bg/.slide-fg */
 .aud-card .bg-fg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:contain}
-.aud-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(18,15,13,.2),rgba(18,15,13,.82))}
+.aud-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(18,15,13,0) 55%,rgba(18,15,13,.82))}
 .aud-card .lab{position:absolute;left:1.1rem;bottom:1rem;right:1.1rem}
 .aud-card .lab b{font-family:"Fraunces",serif;font-weight:400;font-size:1.5rem;display:block}
 .aud-card .lab span{color:var(--bone-dim);font-size:.92rem}
 .aud-card[aria-pressed="true"]{box-shadow:0 0 0 2px var(--amber)}
 .aud-card[aria-pressed="true"] .bg{opacity:.75}
-.chips{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.2rem}
+.chips{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
 .chip{font-family:"Instrument Sans",sans-serif;font-weight:500;font-size:.95rem;padding:.5rem 1.05rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--bone);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .chip[aria-pressed="true"]{background:var(--amber);color:#140f08;border-color:var(--amber)}
 .chip .soon{font-family:"Space Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-left:.4rem}
@@ -47,10 +53,25 @@
 /* a strip, not a grid: every photo shares one height (capped so the
    tallest one still never gets oversized) and keeps its own natural
    width — no cropping, real breathing room between frames. */
-.sc-strip{display:flex;gap:clamp(.9rem,2.2vw,1.5rem);overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:.4rem}
-.sc-strip .mitem{flex:0 0 auto;display:block;border:0;padding:0;margin:0;background:none;cursor:pointer;height:clamp(13rem,30vw,20rem)}
+.sc-strip{display:flex;align-items:center;gap:clamp(.9rem,2.2vw,1.5rem);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sc-strip::-webkit-scrollbar{display:none}
+.sc-strip .mitem{flex:0 0 auto;display:block;border:0;padding:0;margin:0;background:none;cursor:pointer;height:clamp(18rem,calc(100vh - 19rem),38rem)}
 .sc-strip .mitem img{display:block;height:100%;width:auto;max-width:none;border:1px solid var(--line);transition:border-color .25s,opacity .25s}
 .sc-strip .mitem:hover img,.sc-strip .mitem:focus-visible img{border-color:var(--amber);opacity:.92}
+/* phone: a wide photo must never be wider than the screen */
+@media(max-width:600px){.sc-strip .mitem{height:auto}.sc-strip .mitem img{height:auto;width:auto;max-height:24rem;max-width:82vw}}
+.sc-nav{display:flex;align-items:center;gap:1rem;margin-top:1.1rem}
+.sc-nav[hidden]{display:none}
+.sc-btn{flex:0 0 auto;width:3rem;height:3rem;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--bone);font-size:1.3rem;line-height:1;cursor:pointer;transition:background .2s,color .2s,border-color .2s,opacity .2s}
+.sc-btn:hover:not(:disabled),.sc-btn:focus-visible{background:var(--amber);border-color:var(--amber);color:#140f08}
+.sc-btn:disabled{opacity:.3;cursor:default}
+.sc-range{flex:1;min-width:0;-webkit-appearance:none;appearance:none;background:transparent;height:2.75rem;margin:0;cursor:grab;--thumb:30%}
+.sc-range:active{cursor:grabbing}
+.sc-range::-webkit-slider-runnable-track{height:.75rem;border-radius:999px;background:var(--line)}
+.sc-range::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:.75rem;border:0;border-radius:999px;background:var(--amber)}
+.sc-range::-moz-range-track{height:.75rem;border-radius:999px;background:var(--line)}
+.sc-range::-moz-range-thumb{width:var(--thumb);height:.75rem;border:0;border-radius:999px;background:var(--amber)}
+.sc-range:focus-visible{outline:1px solid var(--amber);outline-offset:2px}
 .field label{display:block;font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--bone-dim);margin-bottom:.5rem}
 .field input{width:100%;max-width:28rem;background:var(--ground);border:1px solid var(--line);border-radius:.6rem;color:var(--bone);font:inherit;font-size:.95rem;padding:.75rem .9rem}
 .field input:focus-visible,#bf_msg:focus-visible{outline:1px solid var(--amber);outline-offset:1px;border-color:var(--amber)}
@@ -96,9 +117,14 @@
   <div class="chips" id="chips"></div>
   <p class="cat-desc" id="cat_desc"></p>
 
-  <section style="padding:clamp(2.5rem,6vw,4.5rem) 0 1rem">
+  <section class="sc-sec">
     <div class="series-head"><span class="n meta">—</span><h2 data-i18n="sc_h">Un vistazo a este trabajo</h2><span class="ln"></span></div>
     <div class="sc-strip" id="sc"></div>
+    <div class="sc-nav" id="sc-nav" hidden>
+      <button type="button" class="sc-btn" id="sc-prev">‹</button>
+      <input type="range" class="sc-range" id="sc-range" min="0" max="1000" value="0" step="1">
+      <button type="button" class="sc-btn" id="sc-next">›</button>
+    </div>
     <p class="sc-note" id="sc-note" hidden></p>
   </section>
 
@@ -133,7 +159,7 @@
 
 <div class="lb" id="lb"></div>
 
-<script src="js/booking-data.js"></script>
+<script src="js/booking-data.js?v=2"></script>
 <script>
 const AUD={entreprise:{es:["Empresa","Restaurantes, marcas, eventos"],en:["Business","Restaurants, brands, events"],fr:["Entreprise","Restaurants, marques, événements"]},
   particular:{es:["Particular","Retratos, parejas"],en:["Personal","Portraits, couples"],fr:["Particulier","Portraits, couples"]}};
@@ -332,11 +358,33 @@ function renderSteps(){
     <div><h3>${s[0]}</h3><p>${s[1]}</p><div class="det">✓ ${s[2]}</div></div></div>`).join('');
 }
 let FLAT=[];
+/* the strip's scroll control: the bar's handle shows how much of the strip is
+   on screen and where you are; the arrows move by most of a screen */
+const SC_LABELS={es:['Fotos anteriores','Fotos siguientes','Desplazar las fotos'],en:['Previous photos','Next photos','Scroll the photos'],fr:['Photos précédentes','Photos suivantes','Faire défiler les photos']};
+function syncScroller(){
+  const el=$('#sc'),max=el.scrollWidth-el.clientWidth,r=$('#sc-range');
+  $('#sc-nav').hidden=max<=2;if(max<=2)return;
+  r.style.setProperty('--thumb',Math.max(12,100*el.clientWidth/el.scrollWidth)+'%');
+  r.value=Math.round(1000*el.scrollLeft/max);
+  $('#sc-prev').disabled=el.scrollLeft<=2;$('#sc-next').disabled=el.scrollLeft>=max-2;
+}
+function initScroller(){
+  const el=$('#sc');
+  el.addEventListener('scroll',syncScroller,{passive:true});
+  el.addEventListener('load',syncScroller,true);
+  addEventListener('resize',syncScroller);
+  $('#sc-range').addEventListener('input',e=>el.scrollTo({left:(el.scrollWidth-el.clientWidth)*e.target.value/1000,behavior:'instant'}));
+  const step=d=>el.scrollBy({left:d*el.clientWidth*.8,behavior:REDUCE?'instant':'smooth'});
+  $('#sc-prev').addEventListener('click',()=>step(-1));$('#sc-next').addEventListener('click',()=>step(1));
+}
 function renderShowcase(){
   const items=window.BOOKING[cat]||[];FLAT=items;
   $('#sc').innerHTML=items.map((it,i)=>
     `<button class="mitem" data-i="${i}" aria-label="${it.a}"><img src="${it.s}" alt="${it.a}" loading="lazy"></button>`).join('');
   $$('#sc .mitem').forEach(b=>b.addEventListener('click',()=>openLB(+b.dataset.i)));
+  $('#sc').scrollTo({left:0,behavior:'instant'});
+  ['#sc-prev','#sc-next','#sc-range'].forEach((q,i)=>$(q).setAttribute('aria-label',(SC_LABELS[lang]||SC_LABELS.es)[i]));
+  syncScroller();
   const soon=(CATS[audience].find(c=>c[0]===cat)||[])[1];
   const sn=$('#sc-note');if(soon&&soon.soon){sn.hidden=false;sn.textContent=SOON[lang];}else sn.hidden=true;
 }
@@ -367,6 +415,7 @@ $('.menu-btn').addEventListener('click',()=>toggleMenu(!$('#rail').classList.con
 $('#railScrim').addEventListener('click',()=>toggleMenu(false));
 $$('#rail nav a').forEach(a=>a.addEventListener('click',()=>toggleMenu(false)));
 addEventListener('scroll',()=>$('#rail').classList.toggle('solid',scrollY>60),{passive:true});
+initScroller();
 renderAll();
 
 /* ---- booking request: Formspree capture first/alongside, then the
