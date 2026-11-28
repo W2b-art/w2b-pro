@@ -36,6 +36,7 @@ const te = require('./lib/textedit');
 const { readPageTextBlock, setPageTextField, deletePageTextKey } = te;
 const { parseGalleryFile, serializeGalleryFile } = require('./lib/gallery');
 const { processUpload } = require('./lib/resize');
+const { translateAll, CODES: TRANSLATE_LANGS } = require('./lib/translate');
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 4849;
 
@@ -417,6 +418,20 @@ const server = http.createServer(async (req, res) => {
       try { payload = body ? JSON.parse(body) : {}; } catch (e) { sendJson(res, 400, { ok: false, error: 'bad JSON' }); return; }
       try { sendJson(res, 200, Object.assign({ ok: true }, gitPublish(payload.message))); }
       catch (e) { sendJson(res, 400, { ok: false, error: e.message }); }
+      return;
+    }
+
+    if (req.method === 'POST' && u.pathname === '/api/translate') {
+      const body = (await readBody(req, 1e5)).toString('utf8');
+      let payload;
+      try { payload = JSON.parse(body); } catch (e) { sendJson(res, 400, { ok: false, error: 'bad JSON' }); return; }
+      const { text, from, targets } = payload;
+      if (!text || !TRANSLATE_LANGS[from] || !Array.isArray(targets) || !targets.length || targets.some((t) => !TRANSLATE_LANGS[t])) {
+        sendJson(res, 400, { ok: false, error: 'translate: need text, from (en/fr/es), targets ([en/fr/es, ...])' });
+        return;
+      }
+      try { sendJson(res, 200, { ok: true, translations: await translateAll(text, from, targets, config) }); }
+      catch (e) { sendJson(res, 502, { ok: false, error: e.message }); }
       return;
     }
 
